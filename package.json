@@ -1,0 +1,15 @@
+{
+  "name": "salon15-server",
+  "version": "2.0.0",
+  "description": "Salon 15 (Arabic) — Express + SQLite backend with roles, attendance, and modern mobile UI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}

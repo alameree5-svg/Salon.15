@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صالون 15 للرجال — نظام المبيعات</title>
+<style>
+  :root{
+    --bg:#0b1222;--card:#0f172a;--card2:#111827;--text:#e5e7eb;--muted:#94a3b8;--border:#1f2937;
+    --accent:#22c55e;--accent2:#10b981;--danger:#ef4444;--warning:#f59e0b;--info:#38bdf8
+  }
+  *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#0b1222,#0b1020);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .container{max-width:1100px;margin:auto;padding:16px}
+  .hidden{display:none!important}
+  .card{background:linear-gradient(180deg,#0f172a,#111827);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  h1,h2,h3{margin:0 0 12px 0;text-align:center}
+  label{display:block;margin:.25rem 0;color:var(--muted);font-size:.9rem}
+  input,select,button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#0b1020;color:#e5e7eb}
+  input[type="date"]{direction:ltr}
+  button{cursor:pointer;transition:.2s}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#052e16;font-weight:800}
+  .btn.danger{background:linear-gradient(90deg,#f87171,var(--danger));border:none;color:#fff;font-weight:700}
+  .btn.ghost{background:#0b1020;border:1px solid var(--border)}
+  .btn.warn{background:linear-gradient(90deg,#fbbf24,var(--warning));border:none;color:#1f2937;font-weight:800}
+  .btn.info{background:linear-gradient(90deg,#60a5fa,var(--info));border:none;color:#0b1222;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .full{grid-column:1/-1}
+  .list{list-style:none;padding:0;margin:10px 0}
+  .list li{background:#111827;border:1px solid #1f2a3a;border-radius:12px;padding:10px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .summary{background:#0b1020;border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:.35rem .7rem;border:1px solid var(--border);border-radius:999px;color:#cbd5e1;font-size:.85rem;background:#0b1020}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{font-size:1.8em; line-height:1}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:6px 0}
+  .badge{display:inline-block;padding:.25rem .6rem;border-radius:999px;background:#0b1020;border:1px solid var(--border);font-size:.8rem;color:#94a3b8}
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#0b1020;border:1px solid var(--border);padding:12px 14px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.35);z-index:999}
+  .section-title{display:flex;justify-content:center;gap:10px;align-items:center}
+  .section-title .sep{height:1px;flex:1;background:#1f2937}
+  .invoice{max-width:420px;margin:auto;background:#fff;color:#111;border-radius:12px;padding:14px}
+  .invoice h3{margin:0 0 8px 0;text-align:center}
+  .invoice .row{display:flex;justify-content:space-between}
+  .small{font-size:.85rem;color:#64748b}
+  @media (max-width:1024px){.container{padding:12px}}
+  @media (max-width:920px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  @media (max-width:600px){.grid{grid-template-columns:1fr 1fr}}
+  @media print{ .no-print{display:none!important} .print-area{display:block!important} .print-card{border:1px solid #000;border-radius:8px;padding:12px;margin:0} }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="container">
+  <div class="card" style="max-width:480px;margin:10vh auto">
+    <h2>تسجيل دخول</h2>
+    <form id="loginForm" class="grid" autocomplete="off">
+      <div class="full"><label>اسم المستخدم</label><input id="loginUser" required placeholder="اسم المستخدم" autocomplete="off"></div>
+      <div class="full"><label>كلمة المرور</label><input id="loginPass" type="password" required placeholder="••••••" autocomplete="new-password"></div>
+      <div class="full"><button class="btn primary" type="submit">دخول</button></div>
+    </form>
+    <p class="small" id="loginHint"></p>
+  </div>
+</div>
+
+<div id="appView" class="container hidden">
+  <header class="card" style="margin-top:0">
+    <div class="row" style="justify-content:space-between">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">✂️🪮</span>
+        <div>
+          <h2 style="margin:0">صالون 15 للرجال</h2>
+          <div class="small">نظام المبيعات والإدارة</div>
+        </div>
+      </div>
+      <div class="row no-print">
+        <span class="pill">المستخدم: <b id="currentUser"></b></span>
+        <span class="pill">الدور: <b id="currentRole"></b></span>
+        <button id="logoutBtn" class="btn danger">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="welcomeToast" class="toast hidden"></div>
+
+  <section id="adminUsersSection" class="card hidden no-print">
+    <div class="section-title"><span class="sep"></span><h3>إدارة المستخدمين/الموظفين</h3><span class="sep"></span></div>
+    <form id="addEmpForm" class="grid">
+      <div><label>اسم الموظف</label><input id="newEmpName" required placeholder="مثال: محمد"></div>
+      <div><label>كلمة المرور</label><input id="newEmpPass" placeholder="اتركها فارغة للسماح بإضافتها لاحقًا"></div>
+      <div><label>الدور</label>
+        <select id="newEmpRole">
+          <option value="employee">موظف</option>
+          <option value="admin">مسؤول</option>
+        </select>
+      </div>
+      <div class="full"><button class="btn primary" type="submit">إضافة موظف</button></div>
+    </form>
+    <ul id="empList" class="list"></ul>
+  </section>
+
+  <section id="servicesSection" class="card hidden no-print">
+    <div class="section-title"><span class="sep"></span><h3>إدارة الخدمات</h3><span class="sep"></span></div>
+    <form id="addServiceForm" class="grid">
+      <div><label>اسم الخدمة</label><input id="svcName" required placeholder="مثال: تنظيف بشرة"></div>
+      <div><label>السعر (درهم)</label><input id="svcAmount" type="number" step="0.01" min="0" required></div>
+      <div class="full"><button class="btn primary" type="submit">إضافة خدمة</button></div>
+    </form>
+    <ul id="svcList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><span class="sep"></span><h3>الحضور والانصراف</h3><span class="sep"></span></div>
+    <form id="attForm" class="grid no-print">
+      <div><label>تاريخ اليوم</label><input id="attDate" type="date" required></div>
+      <div class="row" style="gap:8px;align-items:flex-end">
+        <button class="btn info" id="btnCheckIn" type="button">تسجيل الحضور</button>
+        <button class="btn warn" id="btnCheckOut" type="button">تسجيل الانصراف</button>
+      </div>
+    </form>
+    <div class="summary" id="attStatus">—</div>
+
+    <form id="attFilterForm" class="grid no-print">
+      <div><label>من تاريخ</label><input id="attFrom" type="date"></div>
+      <div><label>إلى تاريخ</label><input id="attTo" type="date"></div>
+      <div><label>الموظف</label><select id="attEmp"><option value="">الكل</option></select></div>
+      <div class="full"><button class="btn ghost" type="submit">تطبيق تصفية الحضور</button></div>
+    </form>
+    <ul id="attList" class="list"></ul>
+    <div class="summary" id="attTotal">—</div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><span class="sep"></span><h3>إضافة/إدارة المبيعات</h3><span class="sep"></span></div>
+    <div class="toolbar no-print"><button class="btn ghost" id="btnPrintReport">🖨️ تصدير التقرير PDF</button></div>
+    <form id="saleForm" class="grid no-print">
+      <div><label>التاريخ</label><input id="saleDate" type="date" required></div>
+      <div><label>الخدمة</label><select id="saleService" required></select></div>
+      <div><label>الموظف</label><select id="saleEmployee" required></select></div>
+      <div><label>طريقة الدفع</label>
+        <select id="salePayment" required>
+          <option value="كاش">كاش</option>
+          <option value="فيزا">فيزا</option>
+        </select>
+      </div>
+      <div class="full"><button class="btn primary" type="submit">تسجيل بيع</button></div>
+    </form>
+    <ul id="salesList" class="list"></ul>
+  </section>
+
+  <section id="reportsSection" class="card hidden">
+    <div class="section-title"><span class="sep"></span><h3>تقارير المبيعات</h3><span class="sep"></span></div>
+    <form id="filterForm" class="grid no-print">
+      <div><label>من تاريخ</label><input id="repFrom" type="date"></div>
+      <div><label>إلى تاريخ</label><input id="repTo" type="date"></div>
+      <div><label>الموظف</label><select id="repEmp"><option value="">الكل</option></select></div>
+      <div class="full"><button class="btn ghost" type="submit">تطبيق التصفية</button></div>
+    </form>
+    <div id="reportSummary" class="summary print-area print-card">—</div>
+    <div class="row print-area print-card" id="reportPrintArea">
+      <div class="card" style="flex:1;min-width:260px"><h3 style="margin-top:0">إجمالي حسب الموظف</h3><ul id="reportByEmployee" class="list"></ul></div>
+      <div class="card" style="flex:1;min-width:260px"><h3 style="margin-top:0">إجمالي حسب طريقة الدفع</h3><ul id="reportByPayment" class="list"></ul></div>
+    </div>
+  </section>
+</div>
+
+<div id="invoicePrintArea" class="print-area hidden">
+  <div class="invoice">
+    <h3>✂️🪮 صالون 15 للرجال</h3>
+    <div class="small" id="invNow">—</div>
+    <hr>
+    <div class="row"><div>تاريخ الفاتورة</div><div id="invDate">—</div></div>
+    <div class="row"><div>الموظف</div><div id="invEmp">—</div></div>
+    <div class="row"><div>الخدمة</div><div id="invService">—</div></div>
+    <div class="row"><div>طريقة الدفع</div><div id="invPay">—</div></div>
+    <hr>
+    <div class="row"><div><b>الإجمالي</b></div><div id="invAmount"><b>—</b></div></div>
+  </div>
+</div>
+
+<script>
+let TOKEN=null, ROLE=null, USER=null;
+const $ = (s,el=document)=>el.querySelector(s);
+const fmt = n => (Number(n)||0).toFixed(2);
+const todayISO=()=>{ const d=new Date(); const tzOffset=d.getTimezoneOffset(); const local = new Date(d.getTime() - tzOffset*60000); return local.toISOString().slice(0,10); };
+
+async function api(path,opts={}){
+  opts.headers = opts.headers||{};
+  if(TOKEN) opts.headers['Authorization'] = 'Bearer '+TOKEN;
+  opts.headers['Content-Type']='application/json';
+  const res = await fetch(path, opts);
+  let data=null; try{ data = await res.json(); }catch(e){}
+  if(!res.ok) throw new Error((data&&data.error)||('HTTP '+res.status));
+  return data;
+}
+function toast(msg){ const t=$("#welcomeToast"); t.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'), 2800); }
+
+(async()=>{
+  try{ await api('/api/health'); $("#loginHint").textContent = "الخادم متصل ✅"; }
+  catch(e){ $("#loginHint").textContent = "⚠️ تعذّر الاتصال بالخادم."; }
+})();
+
+$("#loginForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  try{
+    const username=$("#loginUser").value.trim();
+    const password=$("#loginPass").value.trim();
+    const r = await api('/api/login',{method:'POST', body:JSON.stringify({username,password})});
+    TOKEN=r.token; ROLE=r.role; USER=r.user; postLogin();
+    const now = new Date();
+    toast(`مرحبًا ${USER} 👋 — نتمنى لك يومًا موفقًا! (${now.toLocaleTimeString()})`);
+  }catch(err){ $("#loginHint").textContent = "❌ لم يتم تسجيل الدخول: تأكد من البيانات."; }
+});
+
+function postLogin(){
+  $("#loginView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#currentUser").textContent = USER;
+  $("#currentRole").textContent = ROLE==='admin'?'مسؤول':'موظف';
+  if(ROLE==='admin'){
+    $("#adminUsersSection").classList.remove("hidden");
+    $("#reportsSection").classList.remove("hidden");
+    $("#servicesSection").classList.remove("hidden");
+    $("#attEmp").disabled = false;
+  }else{
+    $("#adminUsersSection").classList.add("hidden");
+    $("#reportsSection").classList.add("hidden");
+    $("#servicesSection").classList.add("hidden");
+    $("#attEmp").disabled = true;
+  }
+  initUI();
+}
+$("#logoutBtn").onclick = ()=> location.reload();
+
+$("#addEmpForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  try{
+    const name=$("#newEmpName").value.trim();
+    const pass=$("#newEmpPass").value.trim();
+    const role=$("#newEmpRole").value;
+    if(!name) return alert("أدخل الاسم");
+    await api('/api/employees',{method:'POST', body:JSON.stringify({name,pass:pass||null,role})});
+    e.target.reset();
+    await renderEmployeesAdmin(); await fillEmployeesSelect(); await fillReportEmployees(); await fillAttendanceEmployees();
+  }catch(err){ alert("تعذّرت إضافة الموظف (قد يكون الاسم مكرر)"); }
+});
+async function renderEmployeesAdmin(){
+  const ul=$("#empList"); ul.innerHTML="";
+  const r = await api('/api/employees');
+  (r.data||[]).forEach(e=>{
+    const li=document.createElement("li");
+    const left=document.createElement("div"); left.innerHTML = `<b>${e.name}</b> <span class="badge">${e.role==='admin'?'مسؤول':'موظف'}</span>`;
+    const actions=document.createElement("div"); actions.className="actions";
+    const btnEdit=document.createElement("button"); btnEdit.className="btn"; btnEdit.textContent="تعديل";
+    btnEdit.onclick=async ()=>{
+      const newName = prompt("اسم الموظف (اتركه فارغ للإبقاء):", e.name)||e.name;
+      const newPass = prompt("كلمة المرور الجديدة (اتركها فارغة بدون تغيير):", "");
+      const newRole = prompt("الدور (admin/employee):", e.role)||e.role;
+      try{
+        await api('/api/employees/'+e.id, {method:'PUT', body:JSON.stringify({name:newName, pass:(newPass?newPass:null), role:(newRole==='admin'?'admin':'employee')})});
+        await renderEmployeesAdmin(); await fillEmployeesSelect(); await fillReportEmployees(); await fillAttendanceEmployees();
+      }catch(err){ alert("فشل تعديل الموظف"); }
+    };
+    const btnDel=document.createElement("button"); btnDel.className="btn danger"; btnDel.textContent="حذف";
+    btnDel.onclick=async ()=>{
+      if(!confirm("حذف الموظف وجميع بياناته (مبيعات/حضور)؟")) return;
+      try{ await api('/api/employees/'+e.id,{method:'DELETE'}); await renderEmployeesAdmin(); await fillEmployeesSelect(); await fillReportEmployees(); await fillAttendanceEmployees(); }
+      catch(err){ alert("فشل حذف الموظف"); }
+    };
+    actions.appendChild(btnEdit); actions.appendChild(btnDel);
+    li.appendChild(left); li.appendChild(actions);
+    ul.appendChild(li);
+  });
+}
+
+$("#addServiceForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  try{
+    const service=$("#svcName").value.trim();
+    const amount=Number($("#svcAmount").value);
+    if(!service || isNaN(amount)) return alert("أدخل اسم الخدمة والسعر");
+    await api('/api/services',{method:'POST', body:JSON.stringify({service,amount})});
+    e.target.reset();
+    await renderServicesAdmin(); await fillServices();
+  }catch(err){ alert("تعذّرت إضافة الخدمة"); }
+});
+async function renderServicesAdmin(){
+  const ul=$("#svcList"); ul.innerHTML="";
+  const r = await api('/api/services');
+  (r.data||[]).forEach(s=>{
+    const li=document.createElement("li");
+    const left=document.createElement("div"); left.textContent = `${s.service} — ${fmt(s.amount)} درهم`;
+    const actions=document.createElement("div"); actions.className="actions";
+    const b1=document.createElement("button"); b1.className="btn"; b1.textContent="تعديل السعر"; b1.onclick=async ()=>{
+      const na = prompt("السعر الجديد:", s.amount);
+      if(na===null) return;
+      const nNum = Number(na);
+      if(isNaN(nNum)) return alert("سعر غير صالح");
+      try{ await api('/api/services/'+s.id,{method:'PUT', body:JSON.stringify({amount:nNum})}); await renderServicesAdmin(); await fillServices(); }catch(e){ alert("فشل التعديل"); }
+    };
+    actions.appendChild(b1);
+    li.appendChild(left); li.appendChild(actions);
+    ul.appendChild(li);
+  });
+}
+
+async function fillServices(){
+  const sel=$("#saleService"); sel.innerHTML="";
+  const r = await api('/api/services');
+  (r.data||[]).forEach(s=>{ const o=document.createElement("option"); o.value=s.id; o.textContent=`${s.service} - ${fmt(s.amount)} درهم`; sel.appendChild(o); });
+}
+async function fillEmployeesSelect(){
+  const sel=$("#saleEmployee"); sel.innerHTML="";
+  if(ROLE==='employee'){ const o=document.createElement("option"); o.value=USER; o.textContent=USER; sel.appendChild(o); }
+  else{
+    const r = await api('/api/employees');
+    (r.data||[]).forEach(e=>{ const o=document.createElement("option"); o.value=e.name; o.textContent=e.name; sel.appendChild(o); });
+  }
+}
+$("#saleForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const date=$("#saleDate").value || todayISO();
+  const service_id=$("#saleService").value;
+  const emp=$("#saleEmployee").value;
+  const payment=$("#salePayment").value;
+  try{ await api('/api/sales',{method:'POST', body:JSON.stringify({date, service_id, emp, payment})});
+    e.target.reset(); $("#saleDate").value=todayISO();
+    await renderSales(); await renderReports();
+  }catch(err){ alert("تعذر تسجيل البيع"); }
+});
+async function renderSales(){
+  const ul=$("#salesList"); ul.innerHTML="";
+  try{
+    const r = await api('/api/sales');
+    (r.data||[]).forEach(s=>{
+      const li=document.createElement("li");
+      const left=document.createElement("div"); left.innerHTML = `<b>${s.date}</b> • ${s.service} - ${fmt(s.amount)} درهم • <span class="badge">${s.emp}</span> <span class="badge">${s.payment}</span>`;
+      const actions=document.createElement("div"); actions.className="actions";
+      const btnPrint=document.createElement("button"); btnPrint.className="btn ghost no-print"; btnPrint.textContent="🧾 فاتورة"; btnPrint.onclick=()=>printInvoice(s);
+      const canEdit = (ROLE==='admin') || (ROLE==='employee' && USER===s.emp);
+      if(canEdit){
+        const b1=document.createElement("button"); b1.className="btn"; b1.textContent="✏️ تعديل"; b1.onclick=()=>editSale(s);
+        const b2=document.createElement("button"); b2.className="btn danger"; b2.textContent="🗑️ حذف"; b2.onclick=()=>deleteSale(s);
+        actions.appendChild(b1); actions.appendChild(b2);
+      }
+      actions.appendChild(btnPrint);
+      li.appendChild(left); li.appendChild(actions);
+      ul.appendChild(li);
+    });
+  }catch(err){ console.error(err); }
+}
+async function editSale(s){
+  const nd = prompt("التاريخ (YYYY-MM-DD):", s.date);
+  if(nd===null) return;
+  const ns = prompt("اسم الخدمة (اختياري):", s.service);
+  const na = prompt("المبلغ (اختياري):", s.amount);
+  const np = prompt("طريقة الدفع (كاش/فيزا):", s.payment);
+  let body = {date: nd||s.date, payment: (np||s.payment)};
+  if(na && !isNaN(na)) body.amount = Number(na);
+  if(ns && ns.trim()) body.service = ns.trim();
+  try{ await api('/api/sales/'+s.id, {method:'PUT', body:JSON.stringify(body)}); await renderSales(); await renderReports(); }
+  catch(err){ alert("تعذر التعديل"); }
+}
+async function deleteSale(s){
+  if(!confirm("حذف الفاتورة؟")) return;
+  try{ await api('/api/sales/'+s.id, {method:'DELETE'}); await renderSales(); await renderReports(); }
+  catch(err){ alert("تعذر الحذف"); }
+}
+
+$("#filterForm").addEventListener("submit", async (e)=>{ e.preventDefault(); await renderReports(); });
+$("#btnPrintReport").addEventListener("click", ()=>{ window.print(); });
+async function fillReportEmployees(){
+  const sel=$("#repEmp"); const keep = sel.value; sel.innerHTML='<option value="">الكل</option>';
+  const r = await api('/api/employees');
+  (r.data||[]).forEach(e=>{ const o=document.createElement("option"); o.value=e.name; o.textContent=e.name; sel.appendChild(o); });
+  sel.value = keep || "";
+}
+async function renderReports(){
+  const qs = new URLSearchParams();
+  const from=$("#repFrom").value, to=$("#repTo").value, emp=$("#repEmp").value;
+  if(from) qs.set('from',from); if(to) qs.set('to',to); if(emp) qs.set('emp',emp);
+  try{
+    const r = await api('/api/sales?'+qs.toString());
+    const rows = r.data||[];
+    const total = rows.reduce((a,s)=>a+(Number(s.amount)||0),0);
+    $("#reportSummary").textContent = "إجمالي المبيعات" + ((from||to||emp)?" (ضمن التصفية)":"") + ": " + total.toFixed(2) + " درهم";
+    const byEmp = new Map();
+    rows.forEach(s=> byEmp.set(s.emp, (byEmp.get(s.emp)||0) + (Number(s.amount)||0)) );
+    const ulEmp=$("#reportByEmployee"); ulEmp.innerHTML="";
+    [...byEmp.entries()].forEach(([k,v])=>{ const li=document.createElement("li"); li.textContent=`${k}: ${v.toFixed(2)} درهم`; ulEmp.appendChild(li); });
+    const byPay = new Map();
+    rows.forEach(s=> byPay.set(s.payment, (byPay.get(s.payment)||0) + (Number(s.amount)||0)) );
+    const ulPay=$("#reportByPayment"); ulPay.innerHTML="";
+    ["كاش","فيزا", ...[...byPay.keys()].filter(k=>k!=="كاش"&&k!=="فيزا")].forEach(key=>{
+      if(!byPay.has(key)) return;
+      const sum = byPay.get(key);
+      const count = rows.filter(r=>r.payment===key).length;
+      const li=document.createElement("li"); li.textContent = `${key}: ${sum.toFixed(2)} درهم (عدد ${count})`; ulPay.appendChild(li);
+    });
+  }catch(err){ console.error(err); }
+}
+
+function setDefaultDates(){
+  $("#saleDate").value = todayISO();
+  $("#attDate").value = todayISO();
+}
+$("#attForm").addEventListener("submit",(e)=>e.preventDefault());
+$("#attFilterForm").addEventListener("submit", async (e)=>{ e.preventDefault(); await renderAttendance(); });
+$("#btnCheckIn").addEventListener("click", async ()=>{
+  try{
+    await api('/api/attendance/checkin',{method:'POST', body:JSON.stringify({date: $("#attDate").value, timeISO: new Date().toISOString()})});
+    await updateAttStatus(); await renderAttendance();
+    toast("تم تسجيل الحضور ✅");
+  }catch(e){ alert("تعذّر تسجيل الحضور: "+e.message); }
+});
+$("#btnCheckOut").addEventListener("click", async ()=>{
+  try{
+    await api('/api/attendance/checkout',{method:'POST', body:JSON.stringify({date: $("#attDate").value, timeISO: new Date().toISOString()})});
+    await updateAttStatus(); await renderAttendance();
+    toast("تم تسجيل الانصراف ✅");
+  }catch(e){ alert("تعذّر تسجيل الانصراف: "+e.message); }
+});
+async function updateAttStatus(){
+  const qs = new URLSearchParams(); qs.set('from',$("#attDate").value); qs.set('to',$("#attDate").value);
+  const r = await api('/api/attendance?'+qs.toString());
+  const rows = r.data||[];
+  const my = rows.filter(x=> x.emp===USER);
+  if(my.length){
+    const last = my[my.length-1];
+    $("#attStatus").textContent = `حضور: ${new Date(last.checkin).toLocaleTimeString()} ${last.checkout?(' | انصراف: '+new Date(last.checkout).toLocaleTimeString()):' | لم تُسجل الانصراف بعد'}`;
+  }else{
+    $("#attStatus").textContent = "لم يتم تسجيل حضور اليوم.";
+  }
+}
+async function fillAttendanceEmployees(){
+  const sel=$("#attEmp"); const keep=sel.value; sel.innerHTML='<option value="">الكل</option>';
+  const r = await api('/api/employees');
+  (r.data||[]).forEach(e=>{ const o=document.createElement("option"); o.value=e.name; o.textContent=e.name; sel.appendChild(o); });
+  sel.value = ROLE==='admin' ? keep||"" : "";
+}
+function hoursBetween(a,b){
+  try{
+    const ms = (new Date(b)).getTime() - (new Date(a)).getTime();
+    if (isNaN(ms) || ms<=0) return 0;
+    return ms/3600000;
+  }catch{ return 0; }
+}
+async function renderAttendance(){
+  const qs = new URLSearchParams();
+  const from=$("#attFrom").value, to=$("#attTo").value, emp=$("#attEmp").value;
+  if(from) qs.set('from',from); if(to) qs.set('to',to); if(emp) qs.set('emp',emp);
+  const r = await api('/api/attendance?'+qs.toString());
+  const rows = r.data||[];
+  const ul=$("#attList"); ul.innerHTML="";
+  let totals = new Map();
+  rows.forEach(a=>{
+    const li=document.createElement("li");
+    const h = a.checkout ? hoursBetween(a.checkin,a.checkout) : 0;
+    const dur = a.checkout ? ` (${h.toFixed(2)} ساعة)` : " (بانتظار الانصراف)";
+    li.textContent = `${a.date} • ${a.emp} • دخول: ${new Date(a.checkin).toLocaleTimeString()} ${a.checkout?(' • خروج: '+new Date(a.checkout).toLocaleTimeString()):''}${dur}`;
+    ul.appendChild(li);
+    totals.set(a.emp, (totals.get(a.emp)||0) + h);
+  });
+  const sumLines = [...totals.entries()].map(([k,v])=>`${k}: ${v.toFixed(2)} ساعة`).join(' | ');
+  $("#attTotal").textContent = sumLines || "—";
+}
+
+function printInvoice(s){
+  $("#invNow").textContent = "تاريخ الطباعة: "+new Date().toLocaleString();
+  $("#invDate").textContent = s.date;
+  $("#invEmp").textContent = s.emp;
+  $("#invService").textContent = s.service;
+  $("#invPay").textContent = s.payment;
+  $("#invAmount").textContent = fmt(s.amount) + " درهم";
+  const wrap = $("#invoicePrintArea");
+  wrap.classList.remove('hidden');
+  window.print();
+  setTimeout(()=>wrap.classList.add('hidden'), 300);
+}
+
+async function initUI(){
+  setDefaultDates();
+  await renderEmployeesAdmin();
+  await renderServicesAdmin();
+  await fillServices();
+  await fillEmployeesSelect();
+  await fillReportEmployees();
+  await fillAttendanceEmployees();
+  await renderSales();
+  await renderReports();
+  await updateAttStatus();
+}
+</script>
+</body>
+</html>
